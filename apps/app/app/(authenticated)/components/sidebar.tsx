@@ -19,7 +19,6 @@ import { cn } from "@repo/design-system/lib/utils";
 import { LayoutDashboardIcon, RadioIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Search } from "./search";
 
 interface GlobalSidebarProperties {
   readonly children: ReactNode;
@@ -63,7 +62,6 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
-        <Search />
         <SidebarContent>
           <SidebarGroup>
             <SidebarGroupLabel>Platform</SidebarGroupLabel>
