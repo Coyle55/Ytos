@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Header } from "./components/header";
 
-const title = "Acme Inc";
-const description = "My application.";
+const title = "Ytos";
+const description = "Ytos autonomous content studio.";
 
 export const metadata: Metadata = {
   title,
