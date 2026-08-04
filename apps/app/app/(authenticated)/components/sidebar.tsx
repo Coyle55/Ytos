@@ -13,7 +13,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@repo/design-system/components/ui/sidebar";
-import { LayoutDashboardIcon, RadioIcon } from "lucide-react";
+import { FileTextIcon, LayoutDashboardIcon, RadioIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -32,6 +32,11 @@ const data = {
       title: "Channels",
       url: "/channels",
       icon: RadioIcon,
+    },
+    {
+      title: "Content",
+      url: "/content",
+      icon: FileTextIcon,
     },
   ],
 };
