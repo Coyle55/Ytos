@@ -53,6 +53,7 @@
     "apps/app": {
       "name": "app",
       "dependencies": {
+        "@clerk/nextjs": "^7.0.1",
         "@repo/auth": "workspace:*",
         "@repo/database": "workspace:*",
         "@repo/design-system": "workspace:*",
