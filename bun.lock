@@ -54,6 +54,7 @@
       "name": "app",
       "dependencies": {
         "@clerk/nextjs": "^7.0.1",
+        "@hookform/resolvers": "^5.2.2",
         "@repo/auth": "workspace:*",
         "@repo/database": "workspace:*",
         "@repo/design-system": "workspace:*",
@@ -68,6 +69,7 @@
         "next-themes": "^0.4.6",
         "react": "19.2.4",
         "react-dom": "19.2.4",
+        "react-hook-form": "^7.71.2",
         "require-in-the-middle": "8.0.1",
         "zod": "^4.3.6",
       },
