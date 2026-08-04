@@ -1,20 +1,6 @@
 {
-  "name": "next-forge",
+  "name": "ytos",
   "version": "6.0.2",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/vercel/next-forge.git"
-  },
-  "publishConfig": {
-    "provenance": true,
-    "access": "public"
-  },
-  "bin": {
-    "next-forge": "dist/index.js"
-  },
-  "files": [
-    "dist/index.js"
-  ],
   "scripts": {
     "build": "turbo build",
     "dev": "turbo dev",
@@ -29,8 +15,7 @@
     "migrate": "cd packages/database && bunx prisma format && bunx prisma generate && bunx prisma migrate dev",
     "migrate:deploy": "cd packages/database && bunx prisma generate && bunx prisma migrate deploy",
     "db:push": "cd packages/database && bunx prisma format && bunx prisma generate && bunx prisma db push",
-    "clean": "git clean -xdf node_modules",
-    "release": "npm publish"
+    "clean": "git clean -xdf node_modules"
   },
   "devDependencies": {
     "@auto-it/first-time-contributor": "^11.3.6",
@@ -48,11 +33,6 @@
     "node": ">=22.12.0"
   },
   "packageManager": "bun@1.3.10",
-  "dependencies": {
-    "@clack/prompts": "^1.1.0",
-    "commander": "^14.0.3",
-    "nypm": "^0.6.5"
-  },
   "overrides": {
     "parse5": "^7.2.1"
   },

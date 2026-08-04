@@ -4,11 +4,6 @@
   "workspaces": {
     "": {
       "name": "next-forge",
-      "dependencies": {
-        "@clack/prompts": "^1.1.0",
-        "commander": "^14.0.3",
-        "nypm": "^0.6.5",
-      },
       "devDependencies": {
         "@auto-it/first-time-contributor": "^11.3.6",
         "@biomejs/biome": "2.4.6",
