@@ -1,148 +1,62 @@
-import type {
-  DeletedObjectJSON,
-  OrganizationJSON,
-  OrganizationMembershipJSON,
-  UserJSON,
-  WebhookEvent,
-} from "@repo/auth/server";
-import { log } from "@repo/observability/log";
+import { database } from "@repo/database";
 import { headers } from "next/headers";
-import { NextResponse } from "next/server";
 import { Webhook } from "svix";
-import { env } from "@/env";
 
-const handleUserCreated = (data: UserJSON) => {
-  log.info("User created", { id: data.id });
-
-  return new Response("User created", { status: 201 });
+type ClerkUserEvent = {
+  type: "user.created" | "user.updated" | "user.deleted";
+  data: {
+    id: string;
+    email_addresses: { id: string; email_address: string }[];
+    primary_email_address_id: string;
+  };
 };
 
-const handleUserUpdated = (data: UserJSON) => {
-  log.info("User updated", { id: data.id });
-
-  return new Response("User updated", { status: 201 });
-};
-
-const handleUserDeleted = (data: DeletedObjectJSON) => {
-  log.info("User deleted", { id: data.id });
-
-  return new Response("User deleted", { status: 201 });
-};
-
-const handleOrganizationCreated = (data: OrganizationJSON) => {
-  log.info("Organization created", { id: data.id });
-
-  return new Response("Organization created", { status: 201 });
-};
-
-const handleOrganizationUpdated = (data: OrganizationJSON) => {
-  log.info("Organization updated", { id: data.id });
-
-  return new Response("Organization updated", { status: 201 });
-};
-
-const handleOrganizationMembershipCreated = (
-  data: OrganizationMembershipJSON
-) => {
-  log.info("Organization membership created", {
-    userId: data.public_user_data.user_id,
-  });
-
-  return new Response("Organization membership created", { status: 201 });
-};
-
-const handleOrganizationMembershipDeleted = (
-  data: OrganizationMembershipJSON
-) => {
-  log.info("Organization membership deleted", {
-    userId: data.public_user_data.user_id,
-  });
-
-  return new Response("Organization membership deleted", { status: 201 });
-};
-
-export const POST = async (request: Request): Promise<Response> => {
-  if (!env.CLERK_WEBHOOK_SECRET) {
-    return NextResponse.json({ message: "Not configured", ok: false });
+export async function POST(request: Request) {
+  const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    return new Response("Webhook secret not configured", { status: 500 });
   }
 
-  // Get the headers
   const headerPayload = await headers();
   const svixId = headerPayload.get("svix-id");
   const svixTimestamp = headerPayload.get("svix-timestamp");
   const svixSignature = headerPayload.get("svix-signature");
 
-  // If there are no headers, error out
-  if (!(svixId && svixTimestamp && svixSignature)) {
-    return new Response("Error occured -- no svix headers", {
-      status: 400,
-    });
+  if (!svixId || !svixTimestamp || !svixSignature) {
+    return new Response("Missing svix headers", { status: 400 });
   }
 
-  // Get the body
-  const payload = (await request.json()) as object;
-  const body = JSON.stringify(payload);
+  const body = await request.text();
+  const webhook = new Webhook(webhookSecret);
 
-  // Create a new SVIX instance with your secret.
-  const webhook = new Webhook(env.CLERK_WEBHOOK_SECRET);
-
-  let event: WebhookEvent | undefined;
-
-  // Verify the payload with the headers
+  let event: ClerkUserEvent;
   try {
     event = webhook.verify(body, {
       "svix-id": svixId,
       "svix-timestamp": svixTimestamp,
       "svix-signature": svixSignature,
-    }) as WebhookEvent;
-  } catch (error) {
-    log.error("Error verifying webhook:", { error });
-    return new Response("Error occured", {
-      status: 400,
-    });
+    }) as ClerkUserEvent;
+  } catch {
+    return new Response("Invalid signature", { status: 400 });
   }
 
-  // Get the ID and type
-  const { id } = event.data;
-  const eventType = event.type;
+  if (event.type === "user.created" || event.type === "user.updated") {
+    const primaryEmail = event.data.email_addresses.find(
+      (email) => email.id === event.data.primary_email_address_id
+    );
 
-  log.info("Webhook", { id, eventType, body });
-
-  let response: Response = new Response("", { status: 201 });
-
-  switch (eventType) {
-    case "user.created": {
-      response = handleUserCreated(event.data);
-      break;
-    }
-    case "user.updated": {
-      response = handleUserUpdated(event.data);
-      break;
-    }
-    case "user.deleted": {
-      response = handleUserDeleted(event.data);
-      break;
-    }
-    case "organization.created": {
-      response = handleOrganizationCreated(event.data);
-      break;
-    }
-    case "organization.updated": {
-      response = handleOrganizationUpdated(event.data);
-      break;
-    }
-    case "organizationMembership.created": {
-      response = handleOrganizationMembershipCreated(event.data);
-      break;
-    }
-    case "organizationMembership.deleted": {
-      response = handleOrganizationMembershipDeleted(event.data);
-      break;
-    }
-    default: {
-      break;
+    if (primaryEmail) {
+      await database.user.upsert({
+        where: { id: event.data.id },
+        update: { email: primaryEmail.email_address },
+        create: { id: event.data.id, email: primaryEmail.email_address },
+      });
     }
   }
 
-  return response;
-};
+  if (event.type === "user.deleted") {
+    await database.user.deleteMany({ where: { id: event.data.id } });
+  }
+
+  return new Response("OK", { status: 200 });
+}
