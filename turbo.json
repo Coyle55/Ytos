@@ -6,13 +6,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build", "test"],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**",
-        "**/generated/**",
-        "storybook-static/**",
-        ".react-email/**"
-      ]
+      "outputs": [".next/**", "!.next/cache/**", "**/generated/**"]
     },
     "test": {
       "dependsOn": ["^test"]

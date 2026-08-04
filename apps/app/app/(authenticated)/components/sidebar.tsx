@@ -2,7 +2,6 @@
 
 import { OrganizationSwitcher, UserButton } from "@repo/auth/client";
 import { ModeToggle } from "@repo/design-system/components/mode-toggle";
-import { Button } from "@repo/design-system/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -34,9 +33,7 @@ import {
   useSidebar,
 } from "@repo/design-system/components/ui/sidebar";
 import { cn } from "@repo/design-system/lib/utils";
-import { NotificationsTrigger } from "@repo/notifications/components/trigger";
 import {
-  AnchorIcon,
   BookOpenIcon,
   BotIcon,
   ChevronRightIcon,
@@ -154,11 +151,6 @@ const data = {
     },
   ],
   navSecondary: [
-    {
-      title: "Webhooks",
-      url: "/webhooks",
-      icon: AnchorIcon,
-    },
     {
       title: "Support",
       url: "#",
@@ -338,16 +330,6 @@ export const GlobalSidebar = ({ children }: GlobalSidebarProperties) => {
               />
               <div className="flex shrink-0 items-center gap-px">
                 <ModeToggle />
-                <Button
-                  asChild
-                  className="shrink-0"
-                  size="icon"
-                  variant="ghost"
-                >
-                  <div className="h-4 w-4">
-                    <NotificationsTrigger />
-                  </div>
-                </Button>
               </div>
             </SidebarMenuItem>
           </SidebarMenu>

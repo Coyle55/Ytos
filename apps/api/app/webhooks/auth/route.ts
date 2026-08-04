@@ -1,4 +1,3 @@
-import { analytics } from "@repo/analytics/server";
 import type {
   DeletedObjectJSON,
   OrganizationJSON,
@@ -13,103 +12,31 @@ import { Webhook } from "svix";
 import { env } from "@/env";
 
 const handleUserCreated = (data: UserJSON) => {
-  analytics?.identify({
-    distinctId: data.id,
-    properties: {
-      email: data.email_addresses.at(0)?.email_address,
-      firstName: data.first_name,
-      lastName: data.last_name,
-      createdAt: new Date(data.created_at),
-      avatar: data.image_url,
-      phoneNumber: data.phone_numbers.at(0)?.phone_number,
-    },
-  });
-
-  analytics?.capture({
-    event: "User Created",
-    distinctId: data.id,
-  });
+  log.info("User created", { id: data.id });
 
   return new Response("User created", { status: 201 });
 };
 
 const handleUserUpdated = (data: UserJSON) => {
-  analytics?.identify({
-    distinctId: data.id,
-    properties: {
-      email: data.email_addresses.at(0)?.email_address,
-      firstName: data.first_name,
-      lastName: data.last_name,
-      createdAt: new Date(data.created_at),
-      avatar: data.image_url,
-      phoneNumber: data.phone_numbers.at(0)?.phone_number,
-    },
-  });
-
-  analytics?.capture({
-    event: "User Updated",
-    distinctId: data.id,
-  });
+  log.info("User updated", { id: data.id });
 
   return new Response("User updated", { status: 201 });
 };
 
 const handleUserDeleted = (data: DeletedObjectJSON) => {
-  if (data.id) {
-    analytics?.identify({
-      distinctId: data.id,
-      properties: {
-        deleted: new Date(),
-      },
-    });
-
-    analytics?.capture({
-      event: "User Deleted",
-      distinctId: data.id,
-    });
-  }
+  log.info("User deleted", { id: data.id });
 
   return new Response("User deleted", { status: 201 });
 };
 
 const handleOrganizationCreated = (data: OrganizationJSON) => {
-  analytics?.groupIdentify({
-    groupKey: data.id,
-    groupType: "company",
-    distinctId: data.created_by,
-    properties: {
-      name: data.name,
-      avatar: data.image_url,
-    },
-  });
-
-  if (data.created_by) {
-    analytics?.capture({
-      event: "Organization Created",
-      distinctId: data.created_by,
-    });
-  }
+  log.info("Organization created", { id: data.id });
 
   return new Response("Organization created", { status: 201 });
 };
 
 const handleOrganizationUpdated = (data: OrganizationJSON) => {
-  analytics?.groupIdentify({
-    groupKey: data.id,
-    groupType: "company",
-    distinctId: data.created_by,
-    properties: {
-      name: data.name,
-      avatar: data.image_url,
-    },
-  });
-
-  if (data.created_by) {
-    analytics?.capture({
-      event: "Organization Updated",
-      distinctId: data.created_by,
-    });
-  }
+  log.info("Organization updated", { id: data.id });
 
   return new Response("Organization updated", { status: 201 });
 };
@@ -117,15 +44,8 @@ const handleOrganizationUpdated = (data: OrganizationJSON) => {
 const handleOrganizationMembershipCreated = (
   data: OrganizationMembershipJSON
 ) => {
-  analytics?.groupIdentify({
-    groupKey: data.organization.id,
-    groupType: "company",
-    distinctId: data.public_user_data.user_id,
-  });
-
-  analytics?.capture({
-    event: "Organization Member Created",
-    distinctId: data.public_user_data.user_id,
+  log.info("Organization membership created", {
+    userId: data.public_user_data.user_id,
   });
 
   return new Response("Organization membership created", { status: 201 });
@@ -134,11 +54,8 @@ const handleOrganizationMembershipCreated = (
 const handleOrganizationMembershipDeleted = (
   data: OrganizationMembershipJSON
 ) => {
-  // Need to unlink the user from the group
-
-  analytics?.capture({
-    event: "Organization Member Deleted",
-    distinctId: data.public_user_data.user_id,
+  log.info("Organization membership deleted", {
+    userId: data.public_user_data.user_id,
   });
 
   return new Response("Organization membership deleted", { status: 201 });
@@ -226,8 +143,6 @@ export const POST = async (request: Request): Promise<Response> => {
       break;
     }
   }
-
-  await analytics?.shutdown();
 
   return response;
 };
