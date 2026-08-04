@@ -24,7 +24,7 @@
 
 ---
 
-### Task A: `ContentItem`/`Idea`/`Job` Prisma models
+### Task 1: `ContentItem`/`Idea`/`Job` Prisma models
 
 **Files:**
 - Modify: `packages/database/prisma/schema.prisma`
@@ -164,7 +164,7 @@ git commit -m "feat: add ContentItem, Idea, and Job models"
 
 ---
 
-### Task B: `packages/ai` — `AIProvider` and idea generation
+### Task 2: `packages/ai` — `AIProvider` and idea generation
 
 **Files:**
 - Modify: `packages/ai/package.json` (check current contents first — see Step 1)
@@ -176,7 +176,7 @@ git commit -m "feat: add ContentItem, Idea, and Job models"
 - Create: `packages/ai/vitest.config.mts` (if one doesn't already exist)
 
 **Interfaces:**
-- Produces: `AIProvider` (interface), `GenerateIdeasInput`, `IdeaDraft`, `AIUsage` (types), `aiProvider` (the exported `GatewayAIProvider` instance), `buildIdeaGenerationPrompt(input): string` — consumed by Task C's job processor.
+- Produces: `AIProvider` (interface), `GenerateIdeasInput`, `IdeaDraft`, `AIUsage` (types), `aiProvider` (the exported `GatewayAIProvider` instance), `buildIdeaGenerationPrompt(input): string` — consumed by Task 3's job processor.
 
 - [ ] **Step 1: Inspect the current package**
 
@@ -336,7 +336,7 @@ describe('GatewayAIProvider.generateIdeas', () => {
 
 - [ ] **Step 5: Set up the test runner if needed**
 
-Check whether `packages/ai` already has a `vitest.config.mts` and a `"test"` script in `package.json`. If not, look at `packages/database`'s sibling packages that do have tests (e.g. compare `apps/api/vitest.config.mts`) for the base pattern and create a minimal `packages/ai/vitest.config.mts` — this package doesn't import `@repo/database` or `server-only`, so it should NOT need the `server-only` alias Task C's package will need; a plain Vitest Node environment config is enough. Add `"test": "NODE_ENV=test vitest run"` to `packages/ai/package.json`'s `scripts` if missing.
+Check whether `packages/ai` already has a `vitest.config.mts` and a `"test"` script in `package.json`. If not, look at `packages/database`'s sibling packages that do have tests (e.g. compare `apps/api/vitest.config.mts`) for the base pattern and create a minimal `packages/ai/vitest.config.mts` — this package doesn't import `@repo/database` or `server-only`, so it should NOT need the `server-only` alias Task 3's package will need; a plain Vitest Node environment config is enough. Add `"test": "NODE_ENV=test vitest run"` to `packages/ai/package.json`'s `scripts` if missing.
 
 - [ ] **Step 6: Run the test to verify it fails**
 
@@ -450,7 +450,7 @@ git commit -m "feat: add AIProvider interface and idea generation via AI Gateway
 
 ---
 
-### Task C: `packages/jobs` — publisher abstraction and idea-generation processor
+### Task 3: `packages/jobs` — publisher abstraction and idea-generation processor
 
 **Files:**
 - Create: `packages/jobs/package.json`
@@ -464,8 +464,8 @@ git commit -m "feat: add AIProvider interface and idea generation via AI Gateway
 - Test: `packages/jobs/processors/idea-generation.test.ts`
 
 **Interfaces:**
-- Consumes: `database` from `@repo/database` (Task A's models), `aiProvider`/`GenerateIdeasInput` from `@repo/ai` (Task B).
-- Produces: `JobPublisher` (interface), `jobPublisher` (the selected instance), `processIdeaGenerationJob(jobId: string): Promise<void>` — consumed by Task D (the QStash route) and Task E (server actions, via `jobPublisher`).
+- Consumes: `database` from `@repo/database` (Task 1's models), `aiProvider`/`GenerateIdeasInput` from `@repo/ai` (Task 2).
+- Produces: `JobPublisher` (interface), `jobPublisher` (the selected instance), `processIdeaGenerationJob(jobId: string): Promise<void>` — consumed by Task 4 (the QStash route) and Task 5 (server actions, via `jobPublisher`).
 
 - [ ] **Step 1: Scaffold the package**
 
@@ -863,7 +863,7 @@ git commit -m "feat: add JobPublisher abstraction and idea-generation processor"
 
 ---
 
-### Task D: QStash webhook route for idea generation
+### Task 4: QStash webhook route for idea generation
 
 **Files:**
 - Modify: `apps/api/package.json` (add `@repo/jobs` and `@upstash/qstash` dependencies)
@@ -871,8 +871,8 @@ git commit -m "feat: add JobPublisher abstraction and idea-generation processor"
 - Test: `apps/api/app/jobs/idea-generation/route.test.ts`
 
 **Interfaces:**
-- Consumes: `processIdeaGenerationJob` from `@repo/jobs` (Task C).
-- Produces: `POST /jobs/idea-generation` — the real QStash publish target, consumed by `QStashJobPublisher` (Task C) once real QStash credentials exist.
+- Consumes: `processIdeaGenerationJob` from `@repo/jobs` (Task 3).
+- Produces: `POST /jobs/idea-generation` — the real QStash publish target, consumed by `QStashJobPublisher` (Task 3) once real QStash credentials exist.
 
 - [ ] **Step 1: Add dependencies**
 
@@ -998,7 +998,7 @@ git commit -m "feat: add QStash webhook route for idea generation"
 
 ---
 
-### Task E: `apps/app` server actions for content
+### Task 5: `apps/app` server actions for content
 
 **Files:**
 - Modify: `apps/app/package.json` (add `@repo/jobs` dependency)
@@ -1006,8 +1006,8 @@ git commit -m "feat: add QStash webhook route for idea generation"
 - Test: `apps/app/app/actions/content.test.ts`
 
 **Interfaces:**
-- Consumes: `database` from `@repo/database`, `auth` from `@repo/auth/server`, `jobPublisher` from `@repo/jobs` (Task C).
-- Produces: `generateIdeas(channelId, opts): Promise<{ jobId: string }>`, `listContentItems(): Promise<ContentItemWithIdea[]>`, `approveIdea(contentItemId): Promise<void>` — consumed by Task F's UI.
+- Consumes: `database` from `@repo/database`, `auth` from `@repo/auth/server`, `jobPublisher` from `@repo/jobs` (Task 3).
+- Produces: `generateIdeas(channelId, opts): Promise<{ jobId: string }>`, `listContentItems(): Promise<ContentItemWithIdea[]>`, `approveIdea(contentItemId): Promise<void>` — consumed by Task 6's UI.
 
 - [ ] **Step 1: Add the dependency**
 
@@ -1264,7 +1264,7 @@ git commit -m "feat: add content server actions"
 
 ---
 
-### Task F: Content page and Generate Ideas UI
+### Task 6: Content page and Generate Ideas UI
 
 **Files:**
 - Create: `apps/app/app/(authenticated)/content/page.tsx`
@@ -1274,7 +1274,7 @@ git commit -m "feat: add content server actions"
 - Modify: `apps/app/app/(authenticated)/components/sidebar.tsx` (add "Content" nav item)
 
 **Interfaces:**
-- Consumes: `listContentItems`, `approveIdea`, `generateIdeas` from `@/app/actions/content` (Task E).
+- Consumes: `listContentItems`, `approveIdea`, `generateIdeas` from `@/app/actions/content` (Task 5).
 
 - [ ] **Step 1: Write the approve button**
 
@@ -1453,7 +1453,7 @@ git commit -m "feat: add Content page and Generate Ideas UI"
 
 ---
 
-### Task G: Full-pipeline smoke test and wrap-up
+### Task 7: Full-pipeline smoke test and wrap-up
 
 **Files:** none (verification only, plus a temporary, uncommitted smoke script)
 
@@ -1482,7 +1482,7 @@ Run each workspace's `typecheck` script (there's no single `turbo run typecheck`
 
 - [ ] **Step 4: End-to-end smoke test via `LocalJobPublisher`**
 
-This exercises the full local chain together — `generateIdeas` action → real `Job` row → `LocalJobPublisher.publish` → `processIdeaGenerationJob` → (mocked) AI call → real `ContentItem`/`Idea` rows — which Task E's tests (which mock `jobPublisher` entirely) and Task C's tests (which call the processor directly, not via the action) don't cover together.
+This exercises the full local chain together — `generateIdeas` action → real `Job` row → `LocalJobPublisher.publish` → `processIdeaGenerationJob` → (mocked) AI call → real `ContentItem`/`Idea` rows — which Task 5's tests (which mock `jobPublisher` entirely) and Task 3's tests (which call the processor directly, not via the action) don't cover together.
 
 Write a one-off Vitest file (not committed — delete it after the run), following the pattern of Plan 1's Task 10 smoke test:
 
