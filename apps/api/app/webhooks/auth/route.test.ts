@@ -69,6 +69,46 @@ describe("Clerk auth webhook", () => {
     expect(user?.email).toBe("webhook-test@example.com");
   });
 
+  it("deletes a user and their channels on user.deleted", async () => {
+    await database.user.upsert({
+      where: { id: TEST_CLERK_USER_ID },
+      update: {},
+      create: { id: TEST_CLERK_USER_ID, email: "webhook-test@example.com" },
+    });
+    const channel = await database.channel.create({
+      data: {
+        userId: TEST_CLERK_USER_ID,
+        name: "Owned Channel",
+        niche: "Niche",
+        targetAudience: "Audience",
+        contentStyle: "Style",
+        defaultVideoLength: "MEDIUM",
+      },
+    });
+
+    const request = await signedRequest({
+      type: "user.deleted",
+      data: {
+        id: TEST_CLERK_USER_ID,
+        primary_email_address_id: "idn_1",
+        email_addresses: [],
+      },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+
+    const user = await database.user.findUnique({
+      where: { id: TEST_CLERK_USER_ID },
+    });
+    expect(user).toBeNull();
+
+    const deletedChannel = await database.channel.findUnique({
+      where: { id: channel.id },
+    });
+    expect(deletedChannel).toBeNull();
+  });
+
   it("rejects a request with an invalid signature", async () => {
     const { headers } = await import("next/headers");
     vi.mocked(headers).mockResolvedValue(

@@ -7,8 +7,7 @@ generator client {
 }
 
 datasource db {
-  provider     = "postgresql"
-  relationMode = "prisma"
+  provider = "postgresql"
 }
 
 model User {
@@ -28,7 +27,7 @@ enum VideoLength {
 model Channel {
   id                 String      @id @default(cuid())
   userId             String
-  user               User        @relation(fields: [userId], references: [id])
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   name               String
   niche              String
   targetAudience     String

@@ -284,19 +284,6 @@
       "name": "@repo/typescript-config",
       "version": "0.0.0",
     },
-    "packages/webhooks": {
-      "name": "@repo/webhooks",
-      "version": "0.0.0",
-      "dependencies": {
-        "@t3-oss/env-nextjs": "^0.13.10",
-        "svix": "^1.86.0",
-        "zod": "^4.3.6",
-      },
-      "devDependencies": {
-        "@repo/typescript-config": "workspace:*",
-        "typescript": "^5.9.3",
-      },
-    },
   },
   "overrides": {
     "parse5": "^7.2.1",
@@ -953,8 +940,6 @@
     "@repo/storage": ["@repo/storage@workspace:packages/storage"],
 
     "@repo/typescript-config": ["@repo/typescript-config@workspace:packages/typescript-config"],
-
-    "@repo/webhooks": ["@repo/webhooks@workspace:packages/webhooks"],
 
     "@rolldown/pluginutils": ["@rolldown/pluginutils@1.0.0-rc.3", "", {}, "sha512-eybk3TjzzzV97Dlj5c+XrBFW57eTNhzod66y9HrBlzJ6NsCrWCp/2kaPS3K9wJmurBC0Tdw4yPjXKZqlznim3Q=="],
 

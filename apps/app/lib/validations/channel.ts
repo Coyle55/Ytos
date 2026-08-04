@@ -16,3 +16,16 @@ export const channelInputSchema = z.object({
 });
 
 export type ChannelInput = z.infer<typeof channelInputSchema>;
+
+// `channelInputSchema.partial()` does NOT suppress `.default()` on
+// `defaultVideoLength` — Zod still applies the default to a field that's
+// simply absent from the input, so a partial update that omits
+// `defaultVideoLength` entirely would silently overwrite the existing value
+// with `MEDIUM`. This schema drops the defaulted field and re-adds it as a
+// plain optional enum instead, so omitting it means "leave unchanged".
+export const channelUpdateSchema = channelInputSchema
+  .omit({ defaultVideoLength: true })
+  .partial()
+  .extend({ defaultVideoLength: z.enum(videoLengthValues).optional() });
+
+export type ChannelUpdateInput = z.infer<typeof channelUpdateSchema>;

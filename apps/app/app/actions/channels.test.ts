@@ -103,6 +103,26 @@ describe("channel server actions", () => {
     expect(updated.name).toBe("Updated Name");
   });
 
+  it("does not reset defaultVideoLength when omitted from a partial update", async () => {
+    // Regression test: `channelInputSchema.partial()` does NOT suppress
+    // `.default()`, so a naive partial update that omits
+    // `defaultVideoLength` would silently coerce it back to "MEDIUM". This
+    // asserts the dedicated `channelUpdateSchema` (which drops the default)
+    // preserves the existing value instead.
+    const created = await createChannel({
+      name: "Original Name",
+      niche: "Niche",
+      targetAudience: "Audience",
+      contentStyle: "Style",
+      defaultVideoLength: "LONG",
+      customInstructions: "",
+    });
+
+    const updated = await updateChannel(created.id, { name: "Updated Name" });
+    expect(updated.name).toBe("Updated Name");
+    expect(updated.defaultVideoLength).toBe("LONG");
+  });
+
   it("throws when updating a channel it does not own", async () => {
     const otherChannel = await database.channel.create({
       data: {

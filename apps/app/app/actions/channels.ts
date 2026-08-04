@@ -5,7 +5,9 @@ import { database } from "@repo/database";
 import { revalidatePath } from "next/cache";
 import {
   type ChannelInput,
+  type ChannelUpdateInput,
   channelInputSchema,
+  channelUpdateSchema,
 } from "@/lib/validations/channel";
 
 async function requireUserId(): Promise<string> {
@@ -47,13 +49,13 @@ export async function createChannel(input: ChannelInput) {
   return channel;
 }
 
-export async function updateChannel(id: string, input: Partial<ChannelInput>) {
+export async function updateChannel(id: string, input: ChannelUpdateInput) {
   const userId = await requireUserId();
   const existing = await database.channel.findFirst({ where: { id, userId } });
   if (!existing) {
     throw new Error("Channel not found");
   }
-  const data = channelInputSchema.partial().parse(input);
+  const data = channelUpdateSchema.parse(input);
   const channel = await database.channel.update({
     where: { id },
     data: {
