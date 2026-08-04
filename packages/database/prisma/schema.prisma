@@ -11,9 +11,32 @@ datasource db {
   relationMode = "prisma"
 }
 
-// This is a stub model.
-// Delete it and add your own Prisma models.
-model Page {
-  id   Int    @id @default(autoincrement())
-  name String
+model User {
+  id        String    @id
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  channels  Channel[]
+}
+
+enum VideoLength {
+  SHORT
+  MEDIUM
+  LONG
+}
+
+model Channel {
+  id                 String      @id @default(cuid())
+  userId             String
+  user               User        @relation(fields: [userId], references: [id])
+  name               String
+  niche              String
+  targetAudience     String
+  contentStyle       String
+  defaultVideoLength VideoLength @default(MEDIUM)
+  customInstructions String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@index([userId])
 }
