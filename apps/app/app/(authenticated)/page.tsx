@@ -1,6 +1,6 @@
+import { Button } from "@repo/design-system/components/ui/button";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@repo/design-system/components/ui/button";
 import { Header } from "./components/header";
 
 const title = "Acme Inc";

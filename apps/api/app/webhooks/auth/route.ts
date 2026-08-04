@@ -2,14 +2,14 @@ import { database } from "@repo/database";
 import { headers } from "next/headers";
 import { Webhook } from "svix";
 
-type ClerkUserEvent = {
-  type: "user.created" | "user.updated" | "user.deleted";
+interface ClerkUserEvent {
   data: {
     id: string;
     email_addresses: { id: string; email_address: string }[];
     primary_email_address_id: string;
   };
-};
+  type: "user.created" | "user.updated" | "user.deleted";
+}
 
 export async function POST(request: Request) {
   const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
   const svixTimestamp = headerPayload.get("svix-timestamp");
   const svixSignature = headerPayload.get("svix-signature");
 
-  if (!svixId || !svixTimestamp || !svixSignature) {
+  if (!(svixId && svixTimestamp && svixSignature)) {
     return new Response("Missing svix headers", { status: 400 });
   }
 

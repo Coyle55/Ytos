@@ -22,7 +22,11 @@ async function signedRequest(payload: unknown) {
   const wh = new Webhook(WEBHOOK_SECRET);
   const svixId = "msg_test";
   const svixTimestamp = Math.floor(Date.now() / 1000).toString();
-  const signature = wh.sign(svixId, new Date(Number(svixTimestamp) * 1000), body);
+  const signature = wh.sign(
+    svixId,
+    new Date(Number(svixTimestamp) * 1000),
+    body
+  );
 
   const { headers } = await import("next/headers");
   vi.mocked(headers).mockResolvedValue(
@@ -33,7 +37,10 @@ async function signedRequest(payload: unknown) {
     }) as never
   );
 
-  return new Request("http://localhost/webhooks/auth", { method: "POST", body });
+  return new Request("http://localhost/webhooks/auth", {
+    method: "POST",
+    body,
+  });
 }
 
 describe("Clerk auth webhook", () => {
@@ -47,14 +54,18 @@ describe("Clerk auth webhook", () => {
       data: {
         id: TEST_CLERK_USER_ID,
         primary_email_address_id: "idn_1",
-        email_addresses: [{ id: "idn_1", email_address: "webhook-test@example.com" }],
+        email_addresses: [
+          { id: "idn_1", email_address: "webhook-test@example.com" },
+        ],
       },
     });
 
     const response = await POST(request);
     expect(response.status).toBe(200);
 
-    const user = await database.user.findUnique({ where: { id: TEST_CLERK_USER_ID } });
+    const user = await database.user.findUnique({
+      where: { id: TEST_CLERK_USER_ID },
+    });
     expect(user?.email).toBe("webhook-test@example.com");
   });
 

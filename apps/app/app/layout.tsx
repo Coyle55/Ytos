@@ -10,9 +10,7 @@ interface RootLayoutProperties {
 const RootLayout = ({ children }: RootLayoutProperties) => (
   <html className={fonts} lang="en" suppressHydrationWarning>
     <body>
-      <DesignSystemProvider>
-        {children}
-      </DesignSystemProvider>
+      <DesignSystemProvider>{children}</DesignSystemProvider>
     </body>
   </html>
 );

@@ -1,10 +1,7 @@
-'use client';
+"use client";
 
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import type { z } from 'zod';
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@repo/design-system/components/ui/button";
 import {
   Form,
   FormControl,
@@ -12,24 +9,30 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from '@repo/design-system/components/ui/form';
-import { Input } from '@repo/design-system/components/ui/input';
-import { Textarea } from '@repo/design-system/components/ui/textarea';
-import { Button } from '@repo/design-system/components/ui/button';
+} from "@repo/design-system/components/ui/form";
+import { Input } from "@repo/design-system/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@repo/design-system/components/ui/select';
-import { channelInputSchema, type ChannelInput } from '@/lib/validations/channel';
-import { createChannel, updateChannel } from '@/app/actions/channels';
+} from "@repo/design-system/components/ui/select";
+import { Textarea } from "@repo/design-system/components/ui/textarea";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
+import { createChannel, updateChannel } from "@/app/actions/channels";
+import {
+  type ChannelInput,
+  channelInputSchema,
+} from "@/lib/validations/channel";
 
-type ChannelFormProps = {
+interface ChannelFormProps {
   channelId?: string;
   defaultValues?: Partial<ChannelInput>;
-};
+}
 
 // `channelInputSchema` applies `.default('MEDIUM')` to `defaultVideoLength`, so the
 // schema's *input* type (what the form fields hold before submission) makes that field
@@ -45,12 +48,12 @@ export function ChannelForm({ channelId, defaultValues }: ChannelFormProps) {
   const form = useForm<ChannelFormValues, unknown, ChannelInput>({
     resolver: zodResolver(channelInputSchema),
     defaultValues: {
-      name: defaultValues?.name ?? '',
-      niche: defaultValues?.niche ?? '',
-      targetAudience: defaultValues?.targetAudience ?? '',
-      contentStyle: defaultValues?.contentStyle ?? '',
-      defaultVideoLength: defaultValues?.defaultVideoLength ?? 'MEDIUM',
-      customInstructions: defaultValues?.customInstructions ?? '',
+      name: defaultValues?.name ?? "",
+      niche: defaultValues?.niche ?? "",
+      targetAudience: defaultValues?.targetAudience ?? "",
+      contentStyle: defaultValues?.contentStyle ?? "",
+      defaultVideoLength: defaultValues?.defaultVideoLength ?? "MEDIUM",
+      customInstructions: defaultValues?.customInstructions ?? "",
     },
   });
 
@@ -62,16 +65,18 @@ export function ChannelForm({ channelId, defaultValues }: ChannelFormProps) {
       } else {
         await createChannel(values);
       }
-      router.push('/channels');
+      router.push("/channels");
       router.refresh();
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Something went wrong');
+      setSubmitError(
+        error instanceof Error ? error.message : "Something went wrong"
+      );
     }
   };
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form className="space-y-6" onSubmit={form.handleSubmit(onSubmit)}>
         <FormField
           control={form.control}
           name="name"
@@ -92,7 +97,10 @@ export function ChannelForm({ channelId, defaultValues }: ChannelFormProps) {
             <FormItem>
               <FormLabel>Niche</FormLabel>
               <FormControl>
-                <Input placeholder="Personal finance for high earners" {...field} />
+                <Input
+                  placeholder="Personal finance for high earners"
+                  {...field}
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -130,7 +138,7 @@ export function ChannelForm({ channelId, defaultValues }: ChannelFormProps) {
           render={({ field }) => (
             <FormItem>
               <FormLabel>Default video length</FormLabel>
-              <Select onValueChange={field.onChange} defaultValue={field.value}>
+              <Select defaultValue={field.value} onValueChange={field.onChange}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a length" />
@@ -162,9 +170,11 @@ export function ChannelForm({ channelId, defaultValues }: ChannelFormProps) {
             </FormItem>
           )}
         />
-        {submitError && <p className="text-sm text-destructive">{submitError}</p>}
-        <Button type="submit" disabled={form.formState.isSubmitting}>
-          {channelId ? 'Save changes' : 'Create channel'}
+        {submitError && (
+          <p className="text-destructive text-sm">{submitError}</p>
+        )}
+        <Button disabled={form.formState.isSubmitting} type="submit">
+          {channelId ? "Save changes" : "Create channel"}
         </Button>
       </form>
     </Form>

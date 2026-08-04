@@ -2,6 +2,13 @@ import withBundleAnalyzer from "@next/bundle-analyzer";
 import type { NextConfig } from "next";
 
 export const config: NextConfig = {
+  // `pg` (used by @repo/database via @prisma/adapter-pg) ships dynamic
+  // requires (e.g. pg-types) that break when the bundler tries to inline
+  // it into the server bundle. Marking it external makes Next.js `require()`
+  // it at runtime via normal Node resolution instead of bundling it, which
+  // is the standard fix for this class of "Cannot find package 'pg-types'"
+  // error with node-postgres.
+  serverExternalPackages: ["pg"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

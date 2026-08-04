@@ -1,8 +1,12 @@
-import { notFound } from 'next/navigation';
-import { getChannel } from '@/app/actions/channels';
-import { ChannelForm } from '../channel-form';
+import { notFound } from "next/navigation";
+import { getChannel } from "@/app/actions/channels";
+import { ChannelForm } from "../channel-form";
 
-export default async function EditChannelPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditChannelPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const channel = await getChannel(id).catch(() => null);
   if (!channel) {
@@ -11,7 +15,7 @@ export default async function EditChannelPage({ params }: { params: Promise<{ id
 
   return (
     <div className="mx-auto max-w-2xl space-y-6 p-8">
-      <h1 className="text-2xl font-semibold">Edit channel</h1>
+      <h1 className="font-semibold text-2xl">Edit channel</h1>
       <ChannelForm
         channelId={channel.id}
         defaultValues={{
@@ -20,7 +24,7 @@ export default async function EditChannelPage({ params }: { params: Promise<{ id
           targetAudience: channel.targetAudience,
           contentStyle: channel.contentStyle,
           defaultVideoLength: channel.defaultVideoLength,
-          customInstructions: channel.customInstructions ?? '',
+          customInstructions: channel.customInstructions ?? "",
         }}
       />
     </div>
