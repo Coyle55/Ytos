@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getChannel } from "@/app/actions/channels";
 import { ChannelForm } from "../channel-form";
+import { DeleteChannelButton } from "./delete-channel-button";
 
 export default async function EditChannelPage({
   params,
@@ -27,6 +28,12 @@ export default async function EditChannelPage({
           customInstructions: channel.customInstructions ?? "",
         }}
       />
+      <div className="border-t pt-6">
+        <DeleteChannelButton
+          channelId={channel.id}
+          channelName={channel.name}
+        />
+      </div>
     </div>
   );
 }
