@@ -17,10 +17,10 @@ export async function processIdeaGenerationJob(jobId: string): Promise<void> {
     return;
   }
 
-  const job = await database.job.findUniqueOrThrow({ where: { id: jobId } });
-  const payload = job.payload as unknown as IdeaGenerationPayload;
-
   try {
+    const job = await database.job.findUniqueOrThrow({ where: { id: jobId } });
+    const payload = job.payload as unknown as IdeaGenerationPayload;
+
     const channel = await database.channel.findUniqueOrThrow({
       where: { id: payload.channelId },
     });
