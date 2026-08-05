@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String    @id
+  email     String    @unique
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  channels  Channel[]
+}
+
+enum VideoLength {
+  SHORT
+  MEDIUM
+  LONG
+}
+
+model Channel {
+  id                 String      @id @default(cuid())
+  userId             String
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  niche              String
+  targetAudience     String
+  contentStyle       String
+  defaultVideoLength VideoLength @default(MEDIUM)
+  customInstructions String?
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  contentItems       ContentItem[]
+
+  @@index([userId])
+}
+
+enum PipelineStage {
+  IDEA
+  RESEARCH
+  OUTLINE
+  SCRIPT
+  FACT_CHECK
+  VOICE
+}
+
+enum PipelineStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+model ContentItem {
+  id             String          @id @default(cuid())
+  userId         String
+  channelId      String
+  channel        Channel         @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  title          String
+  currentStage   PipelineStage   @default(IDEA)
+  pipelineStatus PipelineStatus  @default(PENDING)
+  failedStage    PipelineStage?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  idea Idea?
+  jobs Job[]
+
+  @@index([userId])
+  @@index([channelId])
+}
+
+model Idea {
+  id            String      @id @default(cuid())
+  contentItemId String      @unique
+  contentItem   ContentItem @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  title         String
+  description   String
+  approved      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+}
+
+enum JobStage {
+  IDEA
+  RESEARCH
+  OUTLINE
+  SCRIPT
+  FACT_CHECK
+  VOICE
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+model Job {
+  id               String        @id @default(cuid())
+  userId           String
+  channelId        String?
+  contentItemId    String?
+  contentItem      ContentItem?  @relation(fields: [contentItemId], references: [id], onDelete: SetNull)
+  stage            JobStage
+  status           JobStatus     @default(QUEUED)
+  attempt          Int           @default(1)
+  idempotencyKey   String        @unique
+  provider         String?
+  model            String?
+  inputTokens      Int?
+  outputTokens     Int?
+  latencyMs        Int?
+  estimatedCostUsd Decimal?      @db.Decimal(10, 6)
+  error            String?
+  payload          Json
+  result           Json?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([contentItemId])
+  @@index([status])
+}
