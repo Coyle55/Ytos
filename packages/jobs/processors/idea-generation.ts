@@ -9,7 +9,7 @@ interface IdeaGenerationPayload {
 
 export async function processIdeaGenerationJob(jobId: string): Promise<void> {
   const claimed = await database.job.updateMany({
-    where: { id: jobId, status: "QUEUED" },
+    where: { id: jobId, status: "QUEUED", stage: "IDEA" },
     data: { status: "RUNNING" },
   });
 

@@ -2,7 +2,7 @@
 
 import { auth } from "@repo/auth/server";
 import { database } from "@repo/database";
-import { jobPublisher } from "@repo/jobs";
+import { getJobPublisher } from "@repo/jobs";
 import { revalidatePath } from "next/cache";
 
 async function requireUserId(): Promise<string> {
@@ -37,7 +37,7 @@ export async function generateIdeas(
     },
   });
 
-  await jobPublisher.publish(job.id);
+  await getJobPublisher().publish(job.id);
   revalidatePath("/content");
 
   return { jobId: job.id };

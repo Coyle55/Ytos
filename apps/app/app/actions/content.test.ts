@@ -24,7 +24,9 @@ vi.mock("next/cache", () => ({
 }));
 
 vi.mock("@repo/jobs", () => ({
-  jobPublisher: { publish: (...args: unknown[]) => publishMock(...args) },
+  getJobPublisher: () => ({
+    publish: (...args: unknown[]) => publishMock(...args),
+  }),
 }));
 
 describe("content server actions", () => {
