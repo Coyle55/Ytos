@@ -18,7 +18,9 @@ export async function generateIdeas(
   opts: { prompt?: string; count?: number } = {}
 ): Promise<{ jobId: string }> {
   const userId = await requireUserId();
-  const channel = await database.channel.findFirst({ where: { id: channelId, userId } });
+  const channel = await database.channel.findFirst({
+    where: { id: channelId, userId },
+  });
   if (!channel) {
     throw new Error("Channel not found");
   }

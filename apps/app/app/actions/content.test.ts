@@ -1,7 +1,8 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+
 import { database } from "@repo/database";
-import { generateIdeas, listContentItems, approveIdea } from "./content";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { approveIdea, generateIdeas, listContentItems } from "./content";
 
 // `vi.mock` factories are hoisted above top-level `const` declarations, so
 // plain `const TEST_USER_ID = ...` / `const publishMock = vi.fn()` referenced
@@ -82,16 +83,27 @@ describe("content server actions", () => {
       },
     });
 
-    await expect(generateIdeas(otherChannel.id)).rejects.toThrow("Channel not found");
+    await expect(generateIdeas(otherChannel.id)).rejects.toThrow(
+      "Channel not found"
+    );
     await database.channel.delete({ where: { id: otherChannel.id } });
   });
 
   it("listContentItems returns only the authenticated user's items with their idea", async () => {
     const contentItem = await database.contentItem.create({
-      data: { userId: TEST_USER_ID, channelId, title: "Idea title", currentStage: "IDEA" },
+      data: {
+        userId: TEST_USER_ID,
+        channelId,
+        title: "Idea title",
+        currentStage: "IDEA",
+      },
     });
     await database.idea.create({
-      data: { contentItemId: contentItem.id, title: "Idea title", description: "Idea body" },
+      data: {
+        contentItemId: contentItem.id,
+        title: "Idea title",
+        description: "Idea body",
+      },
     });
 
     const items = await listContentItems();
@@ -102,10 +114,19 @@ describe("content server actions", () => {
 
   it("approveIdea sets Idea.approved to true", async () => {
     const contentItem = await database.contentItem.create({
-      data: { userId: TEST_USER_ID, channelId, title: "Idea title", currentStage: "IDEA" },
+      data: {
+        userId: TEST_USER_ID,
+        channelId,
+        title: "Idea title",
+        currentStage: "IDEA",
+      },
     });
     await database.idea.create({
-      data: { contentItemId: contentItem.id, title: "Idea title", description: "Idea body" },
+      data: {
+        contentItemId: contentItem.id,
+        title: "Idea title",
+        description: "Idea body",
+      },
     });
 
     await approveIdea(contentItem.id);
@@ -141,7 +162,9 @@ describe("content server actions", () => {
       },
     });
 
-    await expect(approveIdea(otherContentItem.id)).rejects.toThrow("Content item not found");
+    await expect(approveIdea(otherContentItem.id)).rejects.toThrow(
+      "Content item not found"
+    );
 
     await database.contentItem.delete({ where: { id: otherContentItem.id } });
     await database.channel.delete({ where: { id: otherChannel.id } });
