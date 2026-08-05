@@ -5,6 +5,9 @@ import { LocalJobPublisher } from "./local-publisher";
 import { QStashJobPublisher } from "./qstash-publisher";
 import type { JobPublisher } from "./types";
 
+export { LocalJobPublisher } from "./local-publisher";
+export { QStashJobPublisher } from "./qstash-publisher";
+
 // `QStashJobPublisher`'s constructor throws if required env vars are
 // missing, and this module is imported by code paths that never actually
 // publish a job (e.g. the webhook route in `apps/api`). Constructing the
